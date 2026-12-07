@@ -9,6 +9,37 @@ export default defineConfig({
   title: "Scholar Data Documentation",
   description: "Documentation for Scholar Data",
   cleanUrls: true,
+  transformHead({ pageData, siteData }) {
+    const title =
+      pageData.frontmatter.hero?.name && pageData.frontmatter.layout === "home"
+        ? siteData.title
+        : pageData.title || siteData.title;
+    const description =
+      pageData.description ||
+      pageData.frontmatter.hero?.tagline ||
+      siteData.description;
+
+    const params = new URLSearchParams({
+      title,
+      description,
+      app: "scholar-data-docs",
+      org: "scholar-data",
+    });
+    const image = `https://kalai.fairdataihub.org/api/generate?${params}`;
+
+    return [
+      ["meta", { property: "og:type", content: "website" }],
+      ["meta", { property: "og:title", content: title }],
+      ["meta", { property: "og:description", content: description }],
+      ["meta", { property: "og:image", content: image }],
+      ["meta", { property: "og:image:width", content: "1200" }],
+      ["meta", { property: "og:image:height", content: "630" }],
+      ["meta", { name: "twitter:card", content: "summary_large_image" }],
+      ["meta", { name: "twitter:title", content: title }],
+      ["meta", { name: "twitter:description", content: description }],
+      ["meta", { name: "twitter:image", content: image }],
+    ];
+  },
   markdown: {
     config: (md) => {
       md.use(texmath, {
